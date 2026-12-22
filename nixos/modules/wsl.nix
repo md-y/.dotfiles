@@ -19,4 +19,13 @@
     # Setup package for VS Code Remote: https://nix-community.github.io/NixOS-WSL/how-to/vscode.html
     package = pkgs.nix-ld;
   };
+
+  systemd.services."wsl-mnt-guard" = {
+    overrideStrategy = "asDropin";
+    unitConfig.ConditionPathIsMountPoint = "/mnt/wsl";
+    serviceConfig = {
+      ExecStart = [ "" "${pkgs.coreutils}/bin/true" ];
+      ExecStop = [ "" "-${pkgs.util-linux}/bin/mount --make-rslave /mnt/wsl" ];
+    };
+  };
 }
