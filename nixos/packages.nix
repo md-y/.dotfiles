@@ -27,6 +27,7 @@
     zip
     unzip
     inputs.agenix.packages.${pkgs.system}.default
+    unstable.claude-code
 
     # General Packages
     nodejs
