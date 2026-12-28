@@ -34,9 +34,8 @@
         name = "md-y";
         email = "15069105+md-y@users.noreply.github.com";
       };
-      # Keep tokens in memory for 6 hours instead of on disk in plaintext.
       credential.helper = [
-        "cache --timeout 21600"
+        "store"
         "oauth -device"
       ];
     };
