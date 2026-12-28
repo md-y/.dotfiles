@@ -3,6 +3,7 @@
   dfe = "ide ~/.dotfiles/";
   dfo = "cd ~/.dotfiles/";
   pya = "nix develop ~/.dotfiles/#python --command \"$SHELL\"";
+  pga = "nix develop ~/.dotfiles/#python-cuda --command \"$SHELL\"";
   cca = "nix develop ~/.dotfiles/#c --command \"$SHELL\"";
   jsa = "nix develop ~/.dotfiles/#js --command \"$SHELL\"";
   jva = "nix develop ~/.dotfiles/#java --command \"$SHELL\"";

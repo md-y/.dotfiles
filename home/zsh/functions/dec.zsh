@@ -18,8 +18,8 @@ fi
 {
   # nix-direnv only watches flake.nix and flake.lock by default.
   print "watch_file ~/.dotfiles/shells/$1.nix"
-  # The python shell installs requirements.txt when it loads.
-  [[ $1 == python ]] && print "watch_file requirements.txt"
+  # The python shells share python.nix and install requirements.txt when they load.
+  [[ $1 == python* ]] && print "watch_file ~/.dotfiles/shells/python.nix requirements.txt"
   print "use flake ~/.dotfiles#$1"
 } > .envrc
 

@@ -65,6 +65,22 @@ git clone https://github.com/md-y/.dotfiles ~/.dotfiles
 sudo nixos-rebuild switch --flake ~/.dotfiles#HOSTNAME
 ```
 
+### Laptop (Framework 13)
+
+`hosts/laptop/hardware-configuration.nix` is a placeholder until NixOS is installed. Do not switch to this configuration from WSL.
+
+1. Disable Secure Boot in the BIOS.
+2. Install NixOS with the user `sam`, choosing disk encryption if wanted.
+3. Clone this repository as above, then replace the placeholder. Flakes ignore untracked files, so the file must stay tracked:
+```bash
+cp /etc/nixos/hardware-configuration.nix ~/.dotfiles/hosts/laptop/
+```
+4. If `/etc/nixos/configuration.nix` contains `boot.initrd.luks` lines, copy them to `hosts/laptop/default.nix`. The installer can put the encrypted swap device there.
+5. Build and reboot:
+```bash
+sudo nixos-rebuild boot --flake ~/.dotfiles#laptop
+```
+
 ## Dev Shells with direnv
 
 [direnv](https://direnv.net) loads a dev shell when you `cd` into a project and unloads it when you leave. To set it up, run `dec` with the name of a shell from `shells/`:
