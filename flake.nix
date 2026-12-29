@@ -2,8 +2,8 @@
   description = "Sam's NixOS";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/release-26.05";
-    nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
 
     home-manager.url = "github:nix-community/home-manager/release-26.05";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
@@ -11,8 +11,10 @@
     flake-compat.url = "github:edolstra/flake-compat";
 
     rust-overlay.url = "github:oxalica/rust-overlay";
+    rust-overlay.inputs.nixpkgs.follows = "nixpkgs";
 
     agenix.url = "github:ryantm/agenix";
+    agenix.inputs.nixpkgs.follows = "nixpkgs";
 
     #### For Modules
 
@@ -25,62 +27,42 @@
     nix-minecraft.inputs.flake-compat.follows = "flake-compat";
   };
 
-  outputs = { self, nixpkgs, nixpkgs-unstable, home-manager, agenix, ... } @ inputs:
-  let 
-    inherit (self) outputs;
-    system = "x86_64-linux";
-    overlays = import ./nixos/overlays.nix {
-      inherit inputs;
-    };
-    pkgs = import nixpkgs {
-      config = {
-        allowUnfree = true;
-      };
-      inherit system overlays;
-    };
-  in {
-    nixosConfigurations = {
-      desktop = nixpkgs.lib.nixosSystem {
-        inherit system;
-        specialArgs = {
-          inherit inputs outputs;
-          configName = "desktop";
-        };
-        modules = [
-          ./nixos/configuration.nix
-          ./nixos/modules/desktop.nix
-          ./nixos/modules/wsl.nix
-          ./nixos/modules/docker.nix
-          ./nixos/modules/minecraft/minecraft.nix
-          ./nixos/modules/nvidia.nix
-        ];
-      };
-      laptop = nixpkgs.lib.nixosSystem {
-        inherit system;
-        specialArgs = {
-          inherit inputs outputs;
-          configName = "laptop";
-        };
-        modules = [
-          ./nixos/configuration.nix
-          ./nixos/modules/laptop.nix
-          ./nixos/modules/wsl.nix
-        ];
-      };
-      homeserver = nixpkgs.lib.nixosSystem {
-        inherit system;
-        specialArgs = {
-          inherit inputs outputs;
-          configName = "homeserver";
-        };
-        modules = [
-          ./nixos/configuration.nix
-          ./nixos/modules/homeserver/configuration.nix
-	  ./nixos/modules/ssh-server.nix
-        ];
-      };
-    };
+  outputs =
+    { nixpkgs, ... }@inputs:
+    let
+      inherit (nixpkgs) lib;
+      system = "x86_64-linux";
 
-    devShells.${system} = import ./nixos/shells/shells.nix { inherit pkgs; };
-  };
+      pkgs = import nixpkgs {
+        inherit system;
+        config.allowUnfree = true;
+        overlays = import ./overlays { inherit inputs; };
+      };
+
+      # Each host lives in ./hosts/<name> and picks the modules it needs.
+      mkHost =
+        hostName:
+        lib.nixosSystem {
+          specialArgs = { inherit inputs; };
+          modules = [
+            ./modules/common.nix
+            ./hosts/${hostName}
+            {
+              networking.hostName = hostName;
+              nixpkgs.hostPlatform = system;
+            }
+          ];
+        };
+    in
+    {
+      nixosConfigurations = lib.genAttrs [
+        "desktop"
+        "laptop"
+        "homeserver"
+      ] mkHost;
+
+      devShells.${system} = import ./shells { inherit pkgs; };
+
+      formatter.${system} = pkgs.nixfmt-tree;
+    };
 }
